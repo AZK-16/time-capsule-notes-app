@@ -132,7 +132,7 @@ function DeletedNotesSection({ deletedNotes, onRestore }) {
   return (
     <div id='deletedNotesList'>
       <div id='deletedNotesHeader' onClick={() => setIsOpen(p => !p)}>
-        <h2>DELETED NOTES</h2>
+        <h2>DELETED NOTE</h2>
         <div id='deletedNotesHeaderRight'>
           <img src={DeleteNote} alt="Deleted Notes" id='deletedNotesIcon' />
           <span id='deletedNotesChevron'>{isOpen ? '▲' : '▼'}</span>
@@ -240,9 +240,15 @@ function App() {
         <DeletedNotesSection deletedNotes={deletedNotes} onRestore={handleRestoreNote} />
       </div>
 
-      {openNote && (
-        <NotePanel note={openNote} onClose={() => setOpenNoteId(null)} />
-      )}
+      <div id='notePanelContainer'>
+        {openNote ? (
+          <NotePanel note={openNote} onClose={() => setOpenNoteId(null)} />
+        ) : (
+          <div id='notePanelPlaceholder'>
+            <p id='notePanelPlaceholderText'>Open a note to see its contents</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
