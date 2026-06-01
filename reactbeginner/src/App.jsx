@@ -8,7 +8,25 @@ import OpenNote from "./assets/OpenNote.png"
 import DeleteNote from "./assets/DeleteNote.png"
 import SelectColour from "./assets/SelectColour.png"
 
-function Note({ title, note, setTitle, setNote }) {
+const COLOURS = ['#ffffff', '#fef9c3', '#fce7f3', '#dbeafe', '#dcfce7', '#ede9fe', '#ffedd5'];
+
+function ColourSwatches({ selectedColour, onSelect }) {
+  return (
+    <div className='colourSwatches'>
+      {COLOURS.map(c => (
+        <button
+          key={c}
+          className={`colourSwatch${selectedColour === c ? ' selectedSwatch' : ''}`}
+          style={{ backgroundColor: c }}
+          onClick={() => onSelect(c)}
+          aria-label={`Select colour ${c}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Note({ title, note, noteColour, setTitle, setNote, setNoteColour }) {
   return (
     <div id='newNote'>
       <div>
@@ -31,6 +49,8 @@ function Note({ title, note, setTitle, setNote }) {
           placeholder='Write a note...'
         />
       </div>
+
+      <ColourSwatches selectedColour={noteColour} onSelect={setNoteColour} />
     </div>
   );
 }
@@ -60,75 +80,171 @@ function ClearNote({ handleClearNote }) {
   );
 }
 
-function SmallNote({ title, onDelete }) {
+function SmallNote({ title, colour, onOpen, onDelete, onColourChange }) {
+  const [pickerOpen, setPickerOpen] = useState(false);
+
   return (
-    <div id='smallNote'>
+    <div className='smallNote' style={{ backgroundColor: colour }}>
       <div>
         <h3>{title}</h3>
       </div>
 
       <div>
-        <button aria-label='Select Colour' className='smallNoteBtn' id='selectColourBtn'>
-          <img className='smallNoteImg' id='selectColour' src={SelectColour} alt="Select Colour" />
+        <button onClick={() => setPickerOpen(p => !p)} aria-label='Select Colour' className='smallNoteBtn'>
+          <img className='smallNoteImg' src={SelectColour} alt="Select Colour" />
         </button>
 
-        <button aria-label='Open Note' className='smallNoteBtn' id='openNoteBtn'>
-          <img className='smallNoteImg' id='openNote' src={OpenNote} alt="Open Note" />
+        <button onClick={onOpen} aria-label='Open Note' className='smallNoteBtn'>
+          <img className='smallNoteImg' src={OpenNote} alt="Open Note" />
         </button>
 
-        <button onClick={onDelete} aria-label='Delete Note' className='smallNoteBtn' id='deleteNoteBtn'>
-          <img className='smallNoteImg' id='deleteNote' src={DeleteNote} alt="Delete Note" />
+        <button onClick={onDelete} aria-label='Delete Note' className='smallNoteBtn'>
+          <img className='smallNoteImg' src={DeleteNote} alt="Delete Note" />
         </button>
       </div>
+
+      {pickerOpen && (
+        <div className='swatchPopover'>
+          <ColourSwatches
+            selectedColour={colour}
+            onSelect={(c) => { onColourChange(c); setPickerOpen(false); }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NotePanel({ note, onClose }) {
+  return (
+    <div id='notePanel' style={{ backgroundColor: note.colour }}>
+      <button id='closePanelBtn' onClick={onClose}>✕</button>
+      <h3 id='panelTitle'>{note.title}</h3>
+      <p id='panelContent'>{note.note}</p>
+    </div>
+  );
+}
+
+function DeletedNotesSection({ deletedNotes, onRestore }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  if (deletedNotes.length === 0) return null;
+  return (
+    <div id='deletedNotesList'>
+      <div id='deletedNotesHeader' onClick={() => setIsOpen(p => !p)}>
+        <h2>DELETED NOTES</h2>
+        <div id='deletedNotesHeaderRight'>
+          <img src={DeleteNote} alt="Deleted Notes" id='deletedNotesIcon' />
+          <span id='deletedNotesChevron'>{isOpen ? '▲' : '▼'}</span>
+        </div>
+      </div>
+      {isOpen && (
+        <div>
+          {deletedNotes.map(n => (
+            <div key={n.id} className='deletedNoteItem' style={{ backgroundColor: n.colour }}>
+              <h3>{n.title}</h3>
+              <button onClick={() => onRestore(n.id)} className='restoreBtn'>↩ Restore</button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
 function App() {
   const [notes, setNotes] = useState([]);
+  const [deletedNotes, setDeletedNotes] = useState([]);
   const [title, setTitle] = useState("");
   const [note, setNote] = useState("");
+  const [noteColour, setNoteColour] = useState(COLOURS[0]);
+  const [openNoteId, setOpenNoteId] = useState(null);
+  const openNote = notes.find(n => n.id === openNoteId) ?? null;
 
   const handleAddNote = useCallback(() => {
     if (!title.trim()) return;
-    setNotes(prev => [...prev, { id: Date.now(), title, note }]);
+    setNotes(prev => [...prev, { id: Date.now(), title, note, colour: noteColour }]);
     setTitle("");
     setNote("");
-  }, [title, note]);
+    setNoteColour(COLOURS[0]);
+  }, [title, note, noteColour]);
 
   const handleClearNote = useCallback(() => {
     setTitle("");
     setNote("");
+    setNoteColour(COLOURS[0]);
   }, []);
 
   const handleDeleteNote = useCallback((id) => {
+    const originalIndex = notes.findIndex(n => n.id === id);
+    const noteToDelete = notes[originalIndex];
+    if (noteToDelete) setDeletedNotes(prev => [...prev, { ...noteToDelete, originalIndex }]);
     setNotes(prev => prev.filter(n => n.id !== id));
+    setOpenNoteId(prev => prev === id ? null : prev);
+  }, [notes]);
+
+  const handleRestoreNote = useCallback((id) => {
+    const noteToRestore = deletedNotes.find(n => n.id === id);
+    if (!noteToRestore) return;
+    const { originalIndex, ...noteData } = noteToRestore;
+    setNotes(prev => {
+      const updated = [...prev];
+      updated.splice(Math.min(originalIndex, prev.length), 0, noteData);
+      return updated;
+    });
+    setDeletedNotes(prev => prev.filter(n => n.id !== id));
+  }, [deletedNotes]);
+
+  const handleColourChange = useCallback((id, colour) => {
+    setNotes(prev => prev.map(n => n.id === id ? { ...n, colour } : n));
   }, []);
 
   return (
-    <>
-      <div>
-        <h1>My Notes</h1>
-      </div>
-
-      <div>
-        <Note title={title} note={note} setTitle={setTitle} setNote={setNote} />
-      </div>
-
-      <div id='buttons'>
-        <Buttons handleAddNote={handleAddNote} handleClearNote={handleClearNote} />
-      </div>
-
-      <div id='notesList'>
-        <h2>Notes List</h2>
+    <div id='appLayout'>
+      <div id='mainContent'>
         <div>
-          {notes.map(n => (
-            <SmallNote key={n.id} title={n.title} onDelete={() => handleDeleteNote(n.id)} />
-          ))}
+          <h1>My Notes</h1>
         </div>
+
+        <div>
+          <Note
+            title={title}
+            note={note}
+            noteColour={noteColour}
+            setTitle={setTitle}
+            setNote={setNote}
+            setNoteColour={setNoteColour}
+          />
+        </div>
+
+        <div id='buttons'>
+          <Buttons handleAddNote={handleAddNote} handleClearNote={handleClearNote} />
+        </div>
+
+        <div id='notesList'>
+          <h2>Notes List</h2>
+          <div>
+            {notes.map(n => (
+              <SmallNote
+                key={n.id}
+                title={n.title}
+                colour={n.colour}
+                onOpen={() => setOpenNoteId(n.id)}
+                onDelete={() => handleDeleteNote(n.id)}
+                onColourChange={(c) => handleColourChange(n.id, c)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <DeletedNotesSection deletedNotes={deletedNotes} onRestore={handleRestoreNote} />
       </div>
-    </>
-  )
+
+      {openNote && (
+        <NotePanel note={openNote} onClose={() => setOpenNoteId(null)} />
+      )}
+    </div>
+  );
 }
 
 export default App
@@ -138,13 +254,7 @@ export default App
  *
  * press clear note --> are you sure you want to clear title and note? --> confirm to set values of title and note to ''
  *
- * add note --> add new div with value of title to left, open and delete icons
- *
- * press open icon --> box on side with title and note (has X in corner to close box)
- *
  * press delete icon --> are you sure you want to delete <title>? --> confirm to remove note from list + move other notes up (use array? animate going up?)
- *
- * press colour icon --> select colour
  *
  * dark mode / customise background?
  *
