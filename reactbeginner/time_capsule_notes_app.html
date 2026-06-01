@@ -1,0 +1,220 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .app { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem; }
+  .header { text-align: center; margin-bottom: 2rem; }
+  .header h1 { font-size: 26px; font-weight: 500; color: var(--color-text-primary); letter-spacing: -0.5px; }
+  .header p { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; }
+  .compose-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; }
+  .compose-card h2 { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 1rem; }
+  .field { margin-bottom: 0.75rem; }
+  .field label { display: block; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .field input, .field textarea { width: 100%; font-family: var(--font-sans); font-size: 14px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 8px 12px; color: var(--color-text-primary); resize: none; }
+  .field textarea { height: 90px; line-height: 1.6; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--color-border-primary); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .color-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 0.75rem; }
+  .color-dot { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.15s; }
+  .color-dot:hover { transform: scale(1.15); }
+  .color-dot.active { border-color: var(--color-border-primary); }
+  .actions { display: flex; gap: 8px; }
+  .btn-primary { flex: 1; background: #1D9E75; color: white; border: none; border-radius: var(--border-radius-md); padding: 10px 16px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: var(--font-sans); transition: opacity 0.15s; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-ghost { background: transparent; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 10px 16px; font-size: 14px; color: var(--color-text-secondary); cursor: pointer; font-family: var(--font-sans); transition: background 0.15s; }
+  .btn-ghost:hover { background: var(--color-background-secondary); }
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+  .section-head h2 { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 500; }
+  .badge-locked { background: #FAEEDA; color: #854F0B; }
+  .badge-open { background: #E1F5EE; color: #0F6E56; }
+  .note-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px; cursor: pointer; transition: border-color 0.15s; position: relative; overflow: hidden; }
+  .note-card:hover { border-color: var(--color-border-secondary); }
+  .note-card .color-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 8px 0 0 8px; }
+  .note-card-inner { padding-left: 10px; }
+  .note-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 3px; display: flex; align-items: center; gap: 8px; }
+  .note-meta { font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 6px; }
+  .note-preview { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .preview-panel { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.5rem; min-height: 160px; }
+  .preview-panel .empty { text-align: center; color: var(--color-text-tertiary); font-size: 14px; padding: 2rem 0; }
+  .preview-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
+  .preview-date { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 1rem; }
+  .preview-body { font-size: 14px; color: var(--color-text-primary); line-height: 1.7; }
+  .locked-overlay { text-align: center; padding: 1.5rem; color: var(--color-text-secondary); }
+  .locked-overlay i { font-size: 32px; display: block; margin-bottom: 8px; color: #BA7517; }
+  .locked-overlay .unlock-date { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin: 4px 0; }
+  .locked-overlay .countdown { font-size: 13px; color: #BA7517; }
+  .delete-btn { position: absolute; right: 10px; top: 10px; background: none; border: none; cursor: pointer; color: var(--color-text-tertiary); font-size: 16px; opacity: 0; transition: opacity 0.15s; padding: 2px; }
+  .note-card:hover .delete-btn { opacity: 1; }
+  .empty-notes { text-align: center; padding: 2rem 0; color: var(--color-text-tertiary); font-size: 14px; }
+  .empty-notes i { font-size: 28px; display: block; margin-bottom: 8px; }
+</style>
+
+<div class="app">
+  <h2 class="sr-only">Time capsule notes app — write notes that unlock on a future date</h2>
+  <div class="header">
+    <h1><i class="ti ti-clock" aria-hidden="true" style="font-size:24px; vertical-align:-3px; margin-right:6px; color:#1D9E75;"></i>Time capsule</h1>
+    <p>Seal a note — open it only when the time is right</p>
+  </div>
+
+  <div class="compose-card">
+    <h2>New note</h2>
+    <div class="field">
+      <label for="note-title">Title</label>
+      <input type="text" id="note-title" placeholder="Give your note a name…" />
+    </div>
+    <div class="field">
+      <label for="note-body">Message</label>
+      <textarea id="note-body" placeholder="Write something to your future self…"></textarea>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="unlock-date">Unlock date</label>
+        <input type="date" id="unlock-date" />
+      </div>
+      <div class="field">
+        <label>Colour tag</label>
+        <div class="color-row" id="color-picker">
+          <div class="color-dot active" data-color="#E1F5EE" style="background:#E1F5EE;" title="mint"></div>
+          <div class="color-dot" data-color="#E6F1FB" style="background:#E6F1FB;" title="sky"></div>
+          <div class="color-dot" data-color="#FAEEDA" style="background:#FAEEDA;" title="amber"></div>
+          <div class="color-dot" data-color="#FBEAF0" style="background:#FBEAF0;" title="rose"></div>
+          <div class="color-dot" data-color="#EEEDFE" style="background:#EEEDFE;" title="lavender"></div>
+          <div class="color-dot" data-color="#F1EFE8" style="background:#F1EFE8;" title="sand"></div>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" id="add-btn"><i class="ti ti-lock" aria-hidden="true" style="margin-right:6px;"></i>Seal note</button>
+      <button class="btn-ghost" id="clear-btn">Clear</button>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2>Your capsules</h2>
+    <span id="capsule-count" class="badge badge-locked" style="display:none;"></span>
+  </div>
+
+  <div id="notes-list"></div>
+
+  <div id="preview-panel" class="preview-panel" style="margin-top:1rem;">
+    <div class="empty"><i class="ti ti-inbox" aria-hidden="true" style="font-size:24px; display:block; margin-bottom:8px;"></i>Select a note to read it</div>
+  </div>
+</div>
+
+<script>
+  let notes = [];
+  let selectedId = null;
+  let selectedColor = '#E1F5EE';
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('unlock-date').min = today;
+
+  document.querySelectorAll('.color-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+      selectedColor = dot.dataset.color;
+    });
+  });
+
+  document.getElementById('add-btn').addEventListener('click', () => {
+    const title = document.getElementById('note-title').value.trim();
+    const body = document.getElementById('note-body').value.trim();
+    const unlockDate = document.getElementById('unlock-date').value;
+    if (!title || !body || !unlockDate) {
+      alert('Please fill in all fields and choose an unlock date.');
+      return;
+    }
+    notes.push({ id: Date.now(), title, body, unlockDate, color: selectedColor, created: today });
+    render();
+    document.getElementById('note-title').value = '';
+    document.getElementById('note-body').value = '';
+    document.getElementById('unlock-date').value = '';
+  });
+
+  document.getElementById('clear-btn').addEventListener('click', () => {
+    document.getElementById('note-title').value = '';
+    document.getElementById('note-body').value = '';
+    document.getElementById('unlock-date').value = '';
+  });
+
+  function isUnlocked(note) { return today >= note.unlockDate; }
+
+  function daysUntil(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    const now = new Date(today + 'T00:00:00');
+    return Math.round((d - now) / 86400000);
+  }
+
+  function fmtDate(dateStr) {
+    return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function render() {
+    const list = document.getElementById('notes-list');
+    const count = document.getElementById('capsule-count');
+    if (notes.length === 0) {
+      list.innerHTML = '<div class="empty-notes"><i class="ti ti-clock-pause" aria-hidden="true"></i>No capsules yet — seal your first note above</div>';
+      count.style.display = 'none';
+    } else {
+      count.style.display = 'inline';
+      const locked = notes.filter(n => !isUnlocked(n)).length;
+      count.textContent = locked > 0 ? `${locked} sealed` : 'all open';
+      count.className = 'badge ' + (locked > 0 ? 'badge-locked' : 'badge-open');
+      list.innerHTML = notes.map(n => {
+        const open = isUnlocked(n);
+        return `<div class="note-card" data-id="${n.id}" role="button" tabindex="0">
+          <div class="color-stripe" style="background:${n.color};"></div>
+          <button class="delete-btn" data-del="${n.id}" aria-label="Delete note"><i class="ti ti-trash" aria-hidden="true"></i></button>
+          <div class="note-card-inner">
+            <div class="note-title">
+              <i class="ti ${open ? 'ti-lock-open' : 'ti-lock'}" aria-hidden="true" style="font-size:14px; color:${open ? '#1D9E75' : '#BA7517'};"></i>
+              ${n.title}
+              <span class="badge ${open ? 'badge-open' : 'badge-locked'}" style="margin-left:auto;">${open ? 'Open' : 'Sealed'}</span>
+            </div>
+            <div class="note-meta">
+              <i class="ti ti-calendar" aria-hidden="true" style="font-size:13px;"></i>
+              Unlocks ${fmtDate(n.unlockDate)}${!open ? ' · ' + daysUntil(n.unlockDate) + ' days away' : ''}
+            </div>
+            ${open ? `<div class="note-preview">${n.body}</div>` : `<div class="note-preview" style="color:var(--color-text-tertiary); font-style:italic;">Contents sealed until unlock date…</div>`}
+          </div>
+        </div>`;
+      }).join('');
+    }
+    renderPreview();
+  }
+
+  function renderPreview() {
+    const panel = document.getElementById('preview-panel');
+    const note = notes.find(n => n.id === selectedId);
+    if (!note) {
+      panel.innerHTML = '<div class="empty"><i class="ti ti-inbox" aria-hidden="true" style="font-size:24px; display:block; margin-bottom:8px;"></i>Select a note to read it</div>';
+      return;
+    }
+    if (!isUnlocked(note)) {
+      const days = daysUntil(note.unlockDate);
+      panel.innerHTML = `<div class="locked-overlay">
+        <i class="ti ti-lock" aria-hidden="true"></i>
+        <div style="font-size:13px; color:var(--color-text-secondary);">This capsule is still sealed</div>
+        <div class="unlock-date">Unlocks ${fmtDate(note.unlockDate)}</div>
+        <div class="countdown">${days} day${days !== 1 ? 's' : ''} to go</div>
+      </div>`;
+    } else {
+      panel.innerHTML = `<div style="border-left: 3px solid ${note.color}; padding-left: 12px;">
+        <div class="preview-title">${note.title}</div>
+        <div class="preview-date"><i class="ti ti-calendar" aria-hidden="true" style="font-size:12px; margin-right:4px;"></i>Sealed ${fmtDate(note.created)} · Opened ${fmtDate(note.unlockDate)}</div>
+        <div class="preview-body">${note.body.replace(/\n/g, '<br>')}</div>
+      </div>`;
+    }
+  }
+
+  document.getElementById('notes-list').addEventListener('click', e => {
+    const del = e.target.closest('[data-del]');
+    if (del) { notes = notes.filter(n => n.id !== parseInt(del.dataset.del)); if (selectedId === parseInt(del.dataset.del)) selectedId = null; render(); return; }
+    const card = e.target.closest('[data-id]');
+    if (card) { selectedId = parseInt(card.dataset.id); render(); }
+  });
+
+  render();
+</script>

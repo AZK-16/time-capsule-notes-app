@@ -1,14 +1,25 @@
 import { useCallback, useState } from 'react'
 import React from 'react';
 import './App.css'
-// import { SketchPicker } from 'react-color';
 
-// Icons
-import OpenNote from "./assets/OpenNote.png"
 import DeleteNote from "./assets/DeleteNote.png"
 import SelectColour from "./assets/SelectColour.png"
+import EditNote from "./assets/edit.png"
 
-const COLOURS = ['#ffffff', '#fef9c3', '#fce7f3', '#dbeafe', '#dcfce7', '#ede9fe', '#ffedd5'];
+const COLOURS = ['#E1F5EE', '#E6F1FB', '#FAEEDA', '#FBEAF0', '#EEEDFE', '#F1EFE8'];
+const today = new Date().toISOString().split('T')[0];
+
+function isUnlocked(note) { return today >= note.unlockDate; }
+
+function daysUntil(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  const now = new Date(today + 'T00:00:00');
+  return Math.round((d - now) / 86400000);
+}
+
+function fmtDate(dateStr) {
+  return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
 
 function ColourSwatches({ selectedColour, onSelect }) {
   return (
@@ -26,128 +37,198 @@ function ColourSwatches({ selectedColour, onSelect }) {
   );
 }
 
-function Note({ title, note, noteColour, setTitle, setNote, setNoteColour }) {
+function ComposeCard({ title, note, unlockDate, noteColour, setTitle, setNote, setUnlockDate, setNoteColour, onAdd, onClear }) {
   return (
-    <div id='newNote'>
-      <div>
+    <div className='composeCard'>
+      <p className='composeHeading'>New note</p>
+      <div className='field'>
+        <label htmlFor='note-title'>Title</label>
         <input
-          name='title'
-          id='title'
-          type="text"
+          id='note-title'
+          type='text'
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder='Enter a title...'
+          placeholder='Give your note a name…'
         />
       </div>
-
-      <div>
+      <div className='field'>
+        <label htmlFor='note-body'>Message</label>
         <textarea
-          name="notes"
-          id="notes"
+          id='note-body'
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder='Write a note...'
+          placeholder='Write something to your future self…'
         />
       </div>
-
-      <ColourSwatches selectedColour={noteColour} onSelect={setNoteColour} />
-    </div>
-  );
-}
-
-function Buttons({ handleAddNote, handleClearNote }) {
-  return (
-    <>
-      <AddNote handleAddNote={handleAddNote} />
-      <ClearNote handleClearNote={handleClearNote} />
-    </>
-  );
-}
-
-function AddNote({ handleAddNote }) {
-  return (
-    <div>
-      <button onClick={handleAddNote} type='submit' id='addNote' aria-label='Add Note'>Add Note</button>
-    </div>
-  );
-}
-
-function ClearNote({ handleClearNote }) {
-  return (
-    <div>
-      <button onClick={handleClearNote} type='submit' id='clearNote' aria-label='Clear Note'>Clear Note</button>
-    </div>
-  );
-}
-
-function SmallNote({ title, colour, onOpen, onDelete, onColourChange }) {
-  const [pickerOpen, setPickerOpen] = useState(false);
-
-  return (
-    <div className='smallNote' style={{ backgroundColor: colour }}>
-      <div>
-        <h3>{title}</h3>
+      <div className='composeRow'>
+        <div className='field'>
+          <label htmlFor='unlock-date'>Unlock date</label>
+          <input
+            id='unlock-date'
+            type='date'
+            value={unlockDate}
+            min={today}
+            onChange={(e) => setUnlockDate(e.target.value)}
+          />
+        </div>
+        <div className='field'>
+          <label>Colour tag</label>
+          <ColourSwatches selectedColour={noteColour} onSelect={setNoteColour} />
+        </div>
       </div>
+      <div className='composeActions'>
+        <button className='btnPrimary' onClick={onAdd}>🔒 Seal note</button>
+        <button className='btnGhost' onClick={onClear}>Clear</button>
+      </div>
+    </div>
+  );
+}
 
-      <div>
-        <button onClick={() => setPickerOpen(p => !p)} aria-label='Select Colour' className='smallNoteBtn'>
-          <img className='smallNoteImg' src={SelectColour} alt="Select Colour" />
+function NoteCard({ note, isSelected, onSelect, onDelete, onColourChange }) {
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const unlocked = isUnlocked(note);
+
+  return (
+    <div
+      className={`noteCard${isSelected ? ' noteCardSelected' : ''}`}
+      onClick={onSelect}
+      role='button'
+      tabIndex={0}
+    >
+      <div className='colorStripe' style={{ backgroundColor: note.colour }} />
+
+      <div className='noteCardActions'>
+        <button
+          className='noteCardIconBtn'
+          onClick={(e) => { e.stopPropagation(); setPickerOpen(p => !p); }}
+          aria-label='Change colour'
+        >
+          <img src={SelectColour} alt='Colour' className='noteCardIcon' />
         </button>
-
-        <button onClick={onOpen} aria-label='Open Note' className='smallNoteBtn'>
-          <img className='smallNoteImg' src={OpenNote} alt="Open Note" />
-        </button>
-
-        <button onClick={onDelete} aria-label='Delete Note' className='smallNoteBtn'>
-          <img className='smallNoteImg' src={DeleteNote} alt="Delete Note" />
+        <button
+          className='noteCardIconBtn'
+          onClick={(e) => { e.stopPropagation(); onDelete(); }}
+          aria-label='Delete note'
+        >
+          <img src={DeleteNote} alt='Delete' className='noteCardIcon' />
         </button>
       </div>
 
       {pickerOpen && (
-        <div className='swatchPopover'>
+        <div className='noteCardPickerPopover' onClick={(e) => e.stopPropagation()}>
           <ColourSwatches
-            selectedColour={colour}
+            selectedColour={note.colour}
             onSelect={(c) => { onColourChange(c); setPickerOpen(false); }}
           />
         </div>
       )}
+
+      <div className='noteCardInner'>
+        <div className='noteCardTitle'>
+          <span className='lockIcon'>{unlocked ? '🔓' : '🔒'}</span>
+          {note.title}
+          <span className={`badge ${unlocked ? 'badgeOpen' : 'badgeLocked'}`}>
+            {unlocked ? 'Open' : 'Sealed'}
+          </span>
+        </div>
+        <div className='noteMeta'>
+          📅 Unlocks {fmtDate(note.unlockDate)}{!unlocked ? ` · ${daysUntil(note.unlockDate)} days away` : ''}
+        </div>
+        <div className='notePreview'>
+          {unlocked ? note.note : <em>Contents sealed until unlock date…</em>}
+        </div>
+      </div>
     </div>
   );
 }
 
-function NotePanel({ note, onClose }) {
+function PreviewPanel({ note, onEdit }) {
+  const [editMode, setEditMode] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editContent, setEditContent] = useState('');
+
+  if (!note) {
+    return (
+      <div className='previewPanel'>
+        <div className='previewEmpty'>📥 Select a note to read it</div>
+      </div>
+    );
+  }
+
+  const unlocked = isUnlocked(note);
+
+  const enterEdit = () => {
+    setEditTitle(note.title);
+    setEditContent(note.note);
+    setEditMode(true);
+  };
+
+  const handleSave = () => {
+    onEdit(note.id, editTitle, editContent);
+    setEditMode(false);
+  };
+
+  if (!unlocked) {
+    const days = daysUntil(note.unlockDate);
+    return (
+      <div className='previewPanel'>
+        <div className='lockedOverlay'>
+          <div className='lockIconLg'>🔒</div>
+          <div className='lockedLabel'>This capsule is still sealed</div>
+          <div className='lockedUnlockDate'>Unlocks {fmtDate(note.unlockDate)}</div>
+          <div className='lockedCountdown'>{days} day{days !== 1 ? 's' : ''} to go</div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div id='notePanel' style={{ backgroundColor: note.colour }}>
-      <button id='closePanelBtn' onClick={onClose}>✕</button>
-      <h3 id='panelTitle'>{note.title}</h3>
-      <p id='panelContent'>{note.note}</p>
+    <div className='previewPanel'>
+      <div style={{ borderLeft: `3px solid ${note.colour}`, paddingLeft: '14px' }}>
+        <div className='previewPanelHeader'>
+          {editMode ? (
+            <button className='btnPrimary btnSmall' onClick={handleSave}>Save</button>
+          ) : (
+            <button className='iconBtn' onClick={enterEdit} aria-label='Edit note'>
+              <img src={EditNote} alt='Edit' style={{ width: '1em' }} />
+            </button>
+          )}
+        </div>
+        {editMode ? (
+          <>
+            <input className='previewEditTitle' value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
+            <textarea className='previewEditBody' value={editContent} onChange={(e) => setEditContent(e.target.value)} />
+          </>
+        ) : (
+          <>
+            <div className='previewTitle'>{note.title}</div>
+            <div className='previewDate'>📅 Sealed {fmtDate(note.created)} · Opened {fmtDate(note.unlockDate)}</div>
+            <div className='previewBody'>{note.note}</div>
+          </>
+        )}
+      </div>
     </div>
   );
 }
 
 function DeletedNotesSection({ deletedNotes, onRestore }) {
   const [isOpen, setIsOpen] = useState(false);
-
   if (deletedNotes.length === 0) return null;
   return (
-    <div id='deletedNotesList'>
-      <div id='deletedNotesHeader' onClick={() => setIsOpen(p => !p)}>
-        <h2>DELETED NOTE</h2>
-        <div id='deletedNotesHeaderRight'>
-          <img src={DeleteNote} alt="Deleted Notes" id='deletedNotesIcon' />
-          <span id='deletedNotesChevron'>{isOpen ? '▲' : '▼'}</span>
-        </div>
+    <div className='deletedSection'>
+      <div className='deletedHeader' onClick={() => setIsOpen(p => !p)}>
+        <span>Deleted notes</span>
+        <span className='deletedHeaderRight'>
+          <img src={DeleteNote} alt='Deleted' style={{ width: '1em', opacity: 0.5 }} />
+          <span className='chevron'>{isOpen ? '▲' : '▼'}</span>
+        </span>
       </div>
-      {isOpen && (
-        <div>
-          {deletedNotes.map(n => (
-            <div key={n.id} className='deletedNoteItem' style={{ backgroundColor: n.colour }}>
-              <h3>{n.title}</h3>
-              <button onClick={() => onRestore(n.id)} className='restoreBtn'>↩ Restore</button>
-            </div>
-          ))}
+      {isOpen && deletedNotes.map(n => (
+        <div key={n.id} className='deletedItem' style={{ borderLeft: `3px solid ${n.colour}` }}>
+          <span>{n.title}</span>
+          <button className='restoreBtn' onClick={() => onRestore(n.id)}>↩ Restore</button>
         </div>
-      )}
+      ))}
     </div>
   );
 }
@@ -155,32 +236,37 @@ function DeletedNotesSection({ deletedNotes, onRestore }) {
 function App() {
   const [notes, setNotes] = useState([]);
   const [deletedNotes, setDeletedNotes] = useState([]);
-  const [title, setTitle] = useState("");
-  const [note, setNote] = useState("");
+  const [title, setTitle] = useState('');
+  const [note, setNote] = useState('');
+  const [unlockDate, setUnlockDate] = useState('');
   const [noteColour, setNoteColour] = useState(COLOURS[0]);
-  const [openNoteId, setOpenNoteId] = useState(null);
-  const openNote = notes.find(n => n.id === openNoteId) ?? null;
+  const [selectedId, setSelectedId] = useState(null);
+
+  const selectedNote = notes.find(n => n.id === selectedId) ?? null;
+  const lockedCount = notes.filter(n => !isUnlocked(n)).length;
 
   const handleAddNote = useCallback(() => {
-    if (!title.trim()) return;
-    setNotes(prev => [...prev, { id: Date.now(), title, note, colour: noteColour }]);
-    setTitle("");
-    setNote("");
+    if (!title.trim() || !note.trim() || !unlockDate) return;
+    setNotes(prev => [...prev, { id: Date.now(), title, note, unlockDate, colour: noteColour, created: today }]);
+    setTitle('');
+    setNote('');
+    setUnlockDate('');
     setNoteColour(COLOURS[0]);
-  }, [title, note, noteColour]);
+  }, [title, note, unlockDate, noteColour]);
 
-  const handleClearNote = useCallback(() => {
-    setTitle("");
-    setNote("");
+  const handleClear = useCallback(() => {
+    setTitle('');
+    setNote('');
+    setUnlockDate('');
     setNoteColour(COLOURS[0]);
   }, []);
 
   const handleDeleteNote = useCallback((id) => {
-    const originalIndex = notes.findIndex(n => n.id === id);
-    const noteToDelete = notes[originalIndex];
-    if (noteToDelete) setDeletedNotes(prev => [...prev, { ...noteToDelete, originalIndex }]);
+    const idx = notes.findIndex(n => n.id === id);
+    const noteToDelete = notes[idx];
+    if (noteToDelete) setDeletedNotes(prev => [...prev, { ...noteToDelete, originalIndex: idx }]);
     setNotes(prev => prev.filter(n => n.id !== id));
-    setOpenNoteId(prev => prev === id ? null : prev);
+    setSelectedId(prev => prev === id ? null : prev);
   }, [notes]);
 
   const handleRestoreNote = useCallback((id) => {
@@ -199,70 +285,59 @@ function App() {
     setNotes(prev => prev.map(n => n.id === id ? { ...n, colour } : n));
   }, []);
 
+  const handleEditNote = useCallback((id, newTitle, newContent) => {
+    setNotes(prev => prev.map(n => n.id === id ? { ...n, title: newTitle, note: newContent } : n));
+  }, []);
+
   return (
-    <div id='appLayout'>
-      <div id='mainContent'>
-        <div>
-          <h1>My Notes</h1>
-        </div>
-
-        <div>
-          <Note
-            title={title}
-            note={note}
-            noteColour={noteColour}
-            setTitle={setTitle}
-            setNote={setNote}
-            setNoteColour={setNoteColour}
-          />
-        </div>
-
-        <div id='buttons'>
-          <Buttons handleAddNote={handleAddNote} handleClearNote={handleClearNote} />
-        </div>
-
-        <div id='notesList'>
-          <h2>Notes List</h2>
-          <div>
-            {notes.map(n => (
-              <SmallNote
-                key={n.id}
-                title={n.title}
-                colour={n.colour}
-                onOpen={() => setOpenNoteId(n.id)}
-                onDelete={() => handleDeleteNote(n.id)}
-                onColourChange={(c) => handleColourChange(n.id, c)}
-              />
-            ))}
-          </div>
-        </div>
-
-        <DeletedNotesSection deletedNotes={deletedNotes} onRestore={handleRestoreNote} />
+    <div className='app'>
+      <div className='appHeader'>
+        <h1>⏱ Time Capsule</h1>
+        <p>Seal a note — open it only when the time is right</p>
       </div>
 
-      <div id='notePanelContainer'>
-        {openNote ? (
-          <NotePanel note={openNote} onClose={() => setOpenNoteId(null)} />
-        ) : (
-          <div id='notePanelPlaceholder'>
-            <p id='notePanelPlaceholderText'>Open a note to see its contents</p>
-          </div>
+      <ComposeCard
+        title={title}
+        note={note}
+        unlockDate={unlockDate}
+        noteColour={noteColour}
+        setTitle={setTitle}
+        setNote={setNote}
+        setUnlockDate={setUnlockDate}
+        setNoteColour={setNoteColour}
+        onAdd={handleAddNote}
+        onClear={handleClear}
+      />
+
+      <div className='sectionHead'>
+        <h2>Your capsules</h2>
+        {notes.length > 0 && (
+          <span className={`badge ${lockedCount > 0 ? 'badgeLocked' : 'badgeOpen'}`}>
+            {lockedCount > 0 ? `${lockedCount} sealed` : 'all open'}
+          </span>
         )}
       </div>
+
+      {notes.length === 0 ? (
+        <div className='emptyNotes'>⏸ No capsules yet — seal your first note above</div>
+      ) : (
+        notes.map(n => (
+          <NoteCard
+            key={n.id}
+            note={n}
+            isSelected={n.id === selectedId}
+            onSelect={() => setSelectedId(n.id)}
+            onDelete={() => handleDeleteNote(n.id)}
+            onColourChange={(c) => handleColourChange(n.id, c)}
+          />
+        ))
+      )}
+
+      <PreviewPanel note={selectedNote} onEdit={handleEditNote} />
+
+      <DeletedNotesSection deletedNotes={deletedNotes} onRestore={handleRestoreNote} />
     </div>
   );
 }
 
 export default App
-
-/**
- * functions i need to do
- *
- * press clear note --> are you sure you want to clear title and note? --> confirm to set values of title and note to ''
- *
- * press delete icon --> are you sure you want to delete <title>? --> confirm to remove note from list + move other notes up (use array? animate going up?)
- *
- * dark mode / customise background?
- *
- * to do list on left and whiteboard on right?
- */

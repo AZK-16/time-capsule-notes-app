@@ -1,239 +1,433 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --color-text-primary: #111827;
+  --color-text-secondary: #6b7280;
+  --color-text-tertiary: #9ca3af;
+  --color-bg-primary: #ffffff;
+  --color-bg-secondary: #f9fafb;
+  --color-border-primary: #1D9E75;
+  --color-border-secondary: #d1d5db;
+  --color-border-tertiary: #e5e7eb;
+  --color-accent: #1D9E75;
+  --radius-lg: 12px;
+  --radius-md: 8px;
+  --font: 'Inter', system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
 
 #root {
-  max-width: 1280px;
-  margin: auto;
-  margin-top: 2em;
+  min-height: 100vh;
+}
+
+/* ── App shell ── */
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+/* ── Header ── */
+.appHeader {
   text-align: center;
-
-  font-family: "Playfair Display", serif;
-  font-optical-sizing: auto;
-  font-style: normal;
+  margin-bottom: 2rem;
 }
-
-#appLayout {
-  display: flex;
-  gap: 2em;
-  align-items: flex-start;
-  justify-content: center;
-}
-
-#notePanelContainer {
-  width: 25em;
-  flex-shrink: 0;
-}
-
-#notePanelPlaceholder {
-  width: 22em;
-  height: 12em;
-  border: 1px dashed rgb(33, 134, 128);
-  margin-top: 1em;
-  text-align: center;
-}
-
-#notePanelPlaceholderText {
-  font-size: 0.85em;
-  color: rgb(33, 134, 128);
-  opacity: 0.6;
-  margin: 0.8em 0 0 0;
-}
-
-#mainContent {
-  text-align: center;
-}
-
-#newNote {
-  width: 35em;
-}
-
-#title {
-  width: 40.4em;
-  padding: 1em 0em 1em 1em;
-  margin-bottom: 1em;
-
-  font-family: "Playfair Display", serif;
+.appHeader h1 {
+  font-size: 26px;
   font-weight: 600;
-
-  border: 1px solid rgb(33, 134, 128);
+  color: var(--color-text-primary);
+  letter-spacing: -0.5px;
+}
+.appHeader p {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin-top: 6px;
 }
 
-#notes {
-  width: 40.5em;
-  padding: 1em 0em 1em 1em;
-
-  font-family: "Playfair Display", serif;
-  font-weight: 600;
-
-  border: 1px solid rgb(33, 134, 128);
+/* ── Compose card ── */
+.composeCard {
+  background: var(--color-bg-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
-
-#buttons {
-  margin-top: 0.3em;
+.composeHeading {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  margin-bottom: 1rem;
+}
+.field {
+  margin-bottom: 0.75rem;
+}
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-bottom: 4px;
+}
+.field input,
+.field textarea {
+  width: 100%;
+  font-family: var(--font);
+  font-size: 14px;
+  background: var(--color-bg-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  color: var(--color-text-primary);
+  resize: none;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.field textarea {
+  height: 90px;
+  line-height: 1.6;
+}
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--color-border-primary);
+}
+.composeRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.composeActions {
   display: flex;
-  justify-content: center;
-  gap: 0.8em;
-  font-size: 0.9em;
+  gap: 8px;
+  margin-top: 0.75rem;
 }
 
-#addNote {
-  background-color: rgb(33, 134, 128);
+/* ── Buttons ── */
+.btnPrimary {
+  flex: 1;
+  background: var(--color-accent);
   color: white;
-  font-weight: 700;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: opacity 0.15s;
+}
+.btnPrimary:hover { opacity: 0.88; }
+
+.btnSmall {
+  flex: none;
+  padding: 5px 14px;
+  font-size: 13px;
 }
 
-#clearNote {
-  border-color: rgb(33, 134, 128);
-  color: rgb(33, 134, 128);
-  font-weight: 700;
+.btnGhost {
+  background: transparent;
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-family: var(--font);
+  transition: background 0.15s;
 }
+.btnGhost:hover { background: var(--color-bg-secondary); }
 
-#notesList {
-  text-align: left;
+/* ── Colour swatches ── */
+.colourSwatches {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
 }
+.colourSwatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s;
+}
+.colourSwatch:hover { transform: scale(1.15); }
+.selectedSwatch { border-color: var(--color-accent) !important; }
 
-.smallNote {
-  width: 41.3em;
-  position: relative;
+/* ── Section head ── */
+.sectionHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border: 1px solid rgb(33, 134, 128);
-  padding: 0em 1em 0em 1em;
-  font-size: 0.8em;
-  margin-bottom: 1em;
+  margin-bottom: 0.75rem;
+}
+.sectionHead h2 {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-primary);
 }
 
-.smallNoteImg {
-  width: 1.5em;
+/* ── Badges ── */
+.badge {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-weight: 500;
 }
+.badgeLocked { background: #FAEEDA; color: #854F0B; }
+.badgeOpen   { background: #E1F5EE; color: #0F6E56; }
 
-.smallNoteBtn {
-  background-color: transparent;
-}
-
-.smallNoteBtn:hover {
-  border: 1px solid rgb(33, 134, 128);
-}
-
-.colourSwatches {
-  display: flex;
-  gap: 0.5em;
-  padding: 0.6em 0 0.3em 0;
-  justify-content: center;
-}
-
-.colourSwatch {
-  width: 1.6em;
-  height: 1.6em;
-  border-radius: 50%;
-  border: 1px solid #ccc;
+/* ── Note cards ── */
+.noteCard {
+  background: var(--color-bg-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  margin-bottom: 10px;
   cursor: pointer;
-  padding: 0;
+  transition: border-color 0.15s;
+  position: relative;
+  overflow: visible;
 }
+.noteCard:hover { border-color: var(--color-border-secondary); }
+.noteCardSelected { border-color: var(--color-accent) !important; }
 
-.selectedSwatch {
-  outline: 2px solid rgb(33, 134, 128);
-  outline-offset: 2px;
-}
-
-.swatchPopover {
+.colorStripe {
   position: absolute;
-  top: 100%;
-  right: 0;
-  background: white;
-  border: 1px solid rgb(33, 134, 128);
-  padding: 0.3em 0.6em;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 8px 0 0 8px;
+}
+
+.noteCardActions {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.noteCard:hover .noteCardActions { opacity: 1; }
+
+.noteCardIconBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 3px;
+  line-height: 1;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+.noteCardIconBtn:hover { opacity: 1; }
+
+.noteCardIcon { width: 1em; display: block; }
+
+.noteCardPickerPopover {
+  position: absolute;
+  right: 10px;
+  top: 36px;
+  background: var(--color-bg-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
   z-index: 10;
 }
 
-#deletedNotesList {
-  text-align: left;
-  margin-top: 2em;
+.noteCardInner { padding-left: 12px; }
+
+.noteCardTitle {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lockIcon { font-size: 13px; }
+
+.noteMeta {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+.notePreview {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-#deletedNotesHeader {
+/* ── Empty state ── */
+.emptyNotes {
+  text-align: center;
+  padding: 2rem 0;
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+}
+
+/* ── Preview panel ── */
+.previewPanel {
+  background: var(--color-bg-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  min-height: 160px;
+  margin-top: 1rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.previewEmpty {
+  text-align: center;
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+  padding: 2rem 0;
+}
+.previewPanelHeader {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
+.previewTitle {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 6px;
+}
+.previewDate {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-bottom: 1rem;
+}
+.previewBody {
+  font-size: 14px;
+  color: var(--color-text-primary);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+/* ── Locked overlay ── */
+.lockedOverlay {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--color-text-secondary);
+}
+.lockIconLg {
+  font-size: 32px;
+  display: block;
+  margin-bottom: 8px;
+}
+.lockedLabel { font-size: 13px; }
+.lockedUnlockDate {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin: 4px 0;
+}
+.lockedCountdown { font-size: 13px; color: #BA7517; }
+
+/* ── Edit inputs in preview ── */
+.previewEditTitle {
+  width: 100%;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 500;
+  border: 0.5px solid var(--color-border-primary);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  outline: none;
+}
+.previewEditBody {
+  width: 100%;
+  font-family: var(--font);
+  font-size: 14px;
+  border: 0.5px solid var(--color-border-primary);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.6;
+  outline: none;
+}
+
+/* ── Icon button ── */
+.iconBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+  line-height: 1;
+}
+.iconBtn:hover { opacity: 1; }
+
+/* ── Deleted section ── */
+.deletedSection { margin-top: 1.5rem; }
+
+.deletedHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 33em;
   cursor: pointer;
   user-select: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  padding: 8px 0;
+  border-top: 0.5px solid var(--color-border-tertiary);
 }
-
-#deletedNotesHeader h2 {
-  margin: 0;
-  letter-spacing: 0.05em;
-}
-
-#deletedNotesHeaderRight {
+.deletedHeaderRight {
   display: flex;
   align-items: center;
-  gap: 0.5em;
+  gap: 6px;
 }
+.chevron { font-size: 10px; }
 
-#deletedNotesIcon {
-  width: 1.4em;
-  opacity: 0.6;
-}
-
-#deletedNotesChevron {
-  font-size: 0.7em;
-  color: rgb(33, 134, 128);
-}
-
-.deletedNoteItem {
-  width: 41.3em;
+.deletedItem {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border: 1px solid rgb(33, 134, 128);
-  padding: 0em 1em;
-  font-size: 0.8em;
-  margin-bottom: 1em;
-  opacity: 0.6;
+  padding: 8px 12px;
+  margin-top: 6px;
+  background: var(--color-bg-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  opacity: 0.7;
 }
 
 .restoreBtn {
   background: none;
-  border: 1px solid rgb(33, 134, 128);
-  color: rgb(33, 134, 128);
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--radius-md);
+  padding: 3px 10px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
   cursor: pointer;
-  font-family: "Playfair Display", serif;
-  font-size: 0.9em;
-  padding: 0.3em 0.7em;
+  font-family: var(--font);
+  transition: background 0.15s;
 }
-
-.restoreBtn:hover {
-  background-color: rgb(33, 134, 128);
-  color: white;
-}
-
-#notePanel {
-  width: 22em;
-  border: 1px solid rgb(33, 134, 128);
-  padding: 1.5em;
-  text-align: left;
-  margin-top: 1em;
-}
-
-#closePanelBtn {
-  float: right;
-  background: none;
-  border: none;
-  font-size: 1em;
-  cursor: pointer;
-  color: rgb(33, 134, 128);
-  font-weight: 700;
-}
-
-#closePanelBtn:hover {
-  opacity: 0.6;
-}
-
-#panelTitle {
-  margin-top: 0;
-}
-
-#panelContent {
-  white-space: pre-wrap;
-}
+.restoreBtn:hover { background: var(--color-bg-secondary); }
