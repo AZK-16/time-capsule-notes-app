@@ -442,6 +442,13 @@ function App() {
           onAdd={handleAddNote}
           onClear={handleClear}
         />
+
+        <div className='attributions'>
+          <a href="https://www.flaticon.com/free-icons/edit" title="edit icons" target="_blank" rel="noopener noreferrer">Edit icons created by Pixel perfect – Flaticon</a>
+          <a href="https://www.flaticon.com/free-icons/color" title="color icons" target="_blank" rel="noopener noreferrer">Color icons created by Tanah Basah – Flaticon</a>
+          <a href="https://www.flaticon.com/free-icons/trash" title="trash icons" target="_blank" rel="noopener noreferrer">Trash icons created by Freepik – Flaticon</a>
+          <a href="https://www.flaticon.com/free-icons/launch" title="launch icons" target="_blank" rel="noopener noreferrer">Launch icons created by Amazona Adorada – Flaticon</a>
+        </div>
       </div>
 
       {/* Right column — capsules */}

@@ -583,6 +583,25 @@ body {
 }
 .btnDanger:hover { opacity: 0.88; }
 
+/* ── Icon attributions ── */
+.attributions {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 0.5px solid var(--color-border-tertiary);
+}
+.attributions a {
+  display: block;
+  font-size: 10px;
+  color: var(--color-text-tertiary);
+  text-decoration: none;
+  line-height: 2;
+  transition: color 0.15s;
+}
+.attributions a:hover {
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+}
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
   body { padding: 0; align-items: flex-start; }
