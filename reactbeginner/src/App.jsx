@@ -7,11 +7,19 @@ import SelectColour from "./assets/SelectColour.png"
 import EditNote from "./assets/edit.png"
 
 const COLOURS = ['#E1F5EE', '#E6F1FB', '#FAEEDA', '#FBEAF0', '#EEEDFE', '#F1EFE8'];
-const today = new Date().toISOString().split('T')[0];
+function getToday() {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getDate()).padStart(2, '0')
+  ].join('-');
+}
 
-function isUnlocked(note) { return today >= note.unlockDate; }
+function isUnlocked(note) { return getToday() >= note.unlockDate; }
 
 function daysUntil(dateStr) {
+  const today = getToday();
   const d = new Date(dateStr + 'T00:00:00');
   const now = new Date(today + 'T00:00:00');
   return Math.round((d - now) / 86400000);
@@ -67,7 +75,7 @@ function ComposeCard({ title, note, unlockDate, noteColour, setTitle, setNote, s
             id='unlock-date'
             type='date'
             value={unlockDate}
-            min={today}
+            min={getToday()}
             onChange={(e) => setUnlockDate(e.target.value)}
           />
         </div>
@@ -195,7 +203,8 @@ function PreviewPanel({ note, onEdit, onClose }) {
             <button className='btnPrimary btnSmall' onClick={handleSave}>Save</button>
           ) : (
             <button className='iconBtn' onClick={enterEdit} aria-label='Edit note'>
-              <img src={EditNote} alt='Edit' style={{ width: '1em' }} />
+              <img src={EditNote} alt='' style={{ width: '1em' }} />
+              Edit Note
             </button>
           )}
           <button className='closePanelBtn' onClick={onClose} aria-label='Close'>✕</button>
@@ -339,7 +348,7 @@ function App() {
   // ── Handlers ──
   const handleAddNote = useCallback(() => {
     if (!title.trim() || !note.trim() || !unlockDate) return;
-    setNotes(prev => [...prev, { id: Date.now(), title, note, unlockDate, colour: noteColour, created: today }]);
+    setNotes(prev => [...prev, { id: Date.now(), title, note, unlockDate, colour: noteColour, created: getToday() }]);
     setTitle(''); setNote(''); setUnlockDate(''); setNoteColour(COLOURS[0]);
   }, [title, note, unlockDate, noteColour]);
 

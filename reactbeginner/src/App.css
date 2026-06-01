@@ -322,23 +322,24 @@ body {
   border: none;
   cursor: pointer;
   font-size: 14px;
-  color: var(--color-text-tertiary);
+  color: #4b5c6b;
   padding: 2px 4px;
   line-height: 1;
   transition: color 0.15s;
 }
-.closePanelBtn:hover { color: var(--color-text-primary); }
+.closePanelBtn:hover { color: #1a2332; }
 
-.previewTitle { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
-.previewDate { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 1rem; }
-.previewBody { font-size: 14px; color: var(--color-text-primary); line-height: 1.7; white-space: pre-wrap; }
+/* Always dark text — preview panel background is always a pastel colour */
+.previewTitle { font-size: 18px; font-weight: 500; color: #1a2332; margin-bottom: 6px; }
+.previewDate { font-size: 12px; color: #4b5c6b; margin-bottom: 1rem; }
+.previewBody { font-size: 14px; color: #1a2332; line-height: 1.7; white-space: pre-wrap; }
 
 /* ── Locked overlay ── */
-.lockedOverlay { text-align: center; padding: 1rem; color: var(--color-text-secondary); }
+.lockedOverlay { text-align: center; padding: 1rem; color: #4b5c6b; }
 .lockIconLg { font-size: 28px; display: block; margin-bottom: 8px; }
 .lockedLabel { font-size: 13px; }
-.lockedUnlockDate { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin: 4px 0; }
-.lockedCountdown { font-size: 13px; color: #BA7517; }
+.lockedUnlockDate { font-size: 15px; font-weight: 500; color: #1a2332; margin: 4px 0; }
+.lockedCountdown { font-size: 13px; color: #92400e; }
 
 /* ── Edit inputs in preview ── */
 .previewEditTitle {
@@ -346,40 +347,51 @@ body {
   font-family: var(--font);
   font-size: 16px;
   font-weight: 500;
-  border: 0.5px solid var(--color-border-primary);
+  border: 0.5px solid rgba(0,0,0,0.2);
   border-radius: var(--radius-md);
   padding: 6px 10px;
   margin-bottom: 8px;
-  background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
+  background: rgba(255,255,255,0.55);
+  color: #1a2332;
   outline: none;
 }
+.previewEditTitle:focus { border-color: rgba(0,0,0,0.4); }
 .previewEditBody {
   width: 100%;
   font-family: var(--font);
   font-size: 14px;
-  border: 0.5px solid var(--color-border-primary);
+  border: 0.5px solid rgba(0,0,0,0.2);
   border-radius: var(--radius-md);
   padding: 6px 10px;
-  background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
+  background: rgba(255,255,255,0.55);
+  color: #1a2332;
   resize: vertical;
   min-height: 80px;
   line-height: 1.6;
   outline: none;
 }
+.previewEditBody:focus { border-color: rgba(0,0,0,0.4); }
 
-/* ── Icon button ── */
+/* ── Icon button (edit note in preview panel) ── */
 .iconBtn {
-  background: none;
+  background: rgba(255,255,255,0.82);
   border: none;
+  border-radius: 8px;
   cursor: pointer;
-  padding: 4px;
-  opacity: 0.5;
-  transition: opacity 0.15s;
+  padding: 6px 13px;
   line-height: 1;
+  backdrop-filter: blur(4px);
+  transition: background 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  font-family: var(--font);
+  white-space: nowrap;
 }
-.iconBtn:hover { opacity: 1; }
+.iconBtn:hover { background: rgba(255,255,255,0.97); }
 
 /* ── Deleted section ── */
 .deletedSection { margin-top: 1.5rem; }
@@ -451,9 +463,9 @@ body {
 .dark .noteCard { border-color: #334155; filter: brightness(0.78) saturate(0.85); }
 .dark .noteCardIconBtn { background: rgba(0,0,0,0.45); color: #e2e8f0; }
 .dark .noteCardPickerPopover { background: #1e293b; border-color: #334155; }
-.dark .previewPanel { border-color: #334155; }
-.dark .previewEditTitle,
-.dark .previewEditBody { background: rgba(0,0,0,0.2); color: var(--color-text-primary); }
+.dark .previewPanel { border-color: #334155; filter: brightness(0.78) saturate(0.85); }
+.dark .iconBtn { background: rgba(0,0,0,0.45); color: #e2e8f0; }
+.dark .iconBtn:hover { background: rgba(0,0,0,0.6); }
 .dark .modal { background: #1e293b; border-color: #334155; }
 .dark .btnGhost { border-color: #334155; color: var(--color-text-secondary); }
 .dark .btnGhost:hover { background: #334155; }
