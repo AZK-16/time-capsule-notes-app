@@ -160,7 +160,7 @@
     } else {
       count.style.display = 'inline';
       const locked = notes.filter(n => !isUnlocked(n)).length;
-      count.textContent = locked > 0 ? `${locked} sealed` : 'all open';
+      count.textContent = locked > 0 ? `${locked} Sealed` : 'All Open';
       count.className = 'badge ' + (locked > 0 ? 'badge-locked' : 'badge-open');
       list.innerHTML = notes.map(n => {
         const open = isUnlocked(n);

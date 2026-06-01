@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import React from 'react';
 import './App.css'
 
@@ -84,7 +84,7 @@ function ComposeCard({ title, note, unlockDate, noteColour, setTitle, setNote, s
   );
 }
 
-function NoteCard({ note, isSelected, onSelect, onDelete, onColourChange }) {
+function NoteCard({ note, isSelected, onSelect, onDeleteRequest, onColourChange }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const unlocked = isUnlocked(note);
 
@@ -96,21 +96,22 @@ function NoteCard({ note, isSelected, onSelect, onDelete, onColourChange }) {
       role='button'
       tabIndex={0}
     >
-
       <div className='noteCardActions'>
         <button
           className='noteCardIconBtn'
           onClick={(e) => { e.stopPropagation(); setPickerOpen(p => !p); }}
           aria-label='Change colour'
         >
-          <img src={SelectColour} alt='Colour' className='noteCardIcon' />
+          <img src={SelectColour} alt='' className='noteCardIcon' />
+          Change Colour
         </button>
         <button
-          className='noteCardIconBtn'
-          onClick={(e) => { e.stopPropagation(); onDelete(); }}
+          className='noteCardIconBtn noteCardDeleteBtn'
+          onClick={(e) => { e.stopPropagation(); onDeleteRequest(); }}
           aria-label='Delete note'
         >
-          <img src={DeleteNote} alt='Delete' className='noteCardIcon' />
+          <img src={DeleteNote} alt='' className='noteCardIcon' />
+          Delete
         </button>
       </div>
 
@@ -216,7 +217,57 @@ function PreviewPanel({ note, onEdit, onClose }) {
   );
 }
 
-function DeletedNotesSection({ deletedNotes, onRestore }) {
+function ConfirmModal({ heading, subtitle, confirmLabel, onConfirm, onCancel }) {
+  return (
+    <div className='modalOverlay'>
+      <div className='modal'>
+        <p className='modalText'>{heading}</p>
+        {subtitle && <p className='modalSub'>{subtitle}</p>}
+        <div className='modalActions'>
+          <button className='btnGhost' onClick={onCancel}>Cancel</button>
+          <button className='btnDanger' onClick={onConfirm}>{confirmLabel}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DeletedNoteCard({ note, onRestore, onPermDeleteRequest }) {
+  const unlocked = isUnlocked(note);
+  return (
+    <div className='noteCard deletedNoteCard' style={{ backgroundColor: note.colour }}>
+      <div className='noteCardActions'>
+        <button
+          className='noteCardIconBtn'
+          onClick={(e) => { e.stopPropagation(); onRestore(); }}
+          aria-label='Restore note'
+        >
+          ↩ Restore
+        </button>
+        <button
+          className='noteCardIconBtn noteCardDeleteBtn'
+          onClick={(e) => { e.stopPropagation(); onPermDeleteRequest(); }}
+          aria-label='Delete forever'
+        >
+          <img src={DeleteNote} alt='' className='noteCardIcon' />
+          Delete Forever
+        </button>
+      </div>
+
+      <div className='noteCardInner'>
+        <div className='noteCardTitle'>
+          <span className='lockIcon'>{unlocked ? '🔓' : '🔒'}</span>
+          {note.title}
+          <span className={`badge ${unlocked ? 'badgeOpen' : 'badgeLocked'}`}>
+            {unlocked ? 'Open' : 'Sealed'}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DeletedNotesSection({ deletedNotes, onRestore, onPermDeleteRequest }) {
   const [isOpen, setIsOpen] = useState(false);
   if (deletedNotes.length === 0) return null;
   return (
@@ -224,46 +275,76 @@ function DeletedNotesSection({ deletedNotes, onRestore }) {
       <div className='deletedHeader' onClick={() => setIsOpen(p => !p)}>
         <span>Deleted notes</span>
         <span className='deletedHeaderRight'>
-          <img src={DeleteNote} alt='Deleted' style={{ width: '1em', opacity: 0.5 }} />
+          <img src={DeleteNote} alt='Deleted' className='deletedBinIcon' style={{ width: '1em' }} />
           <span className='chevron'>{isOpen ? '▲' : '▼'}</span>
         </span>
       </div>
       {isOpen && deletedNotes.map(n => (
-        <div key={n.id} className='deletedItem' style={{ borderLeft: `3px solid ${n.colour}` }}>
-          <span>{n.title}</span>
-          <button className='restoreBtn' onClick={() => onRestore(n.id)}>↩ Restore</button>
-        </div>
+        <DeletedNoteCard
+          key={n.id}
+          note={n}
+          onRestore={() => onRestore(n.id)}
+          onPermDeleteRequest={() => onPermDeleteRequest(n.id)}
+        />
       ))}
     </div>
   );
 }
 
 function App() {
-  const [notes, setNotes] = useState([]);
-  const [deletedNotes, setDeletedNotes] = useState([]);
+  // ── Persisted state ──
+  const [notes, setNotes] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('tcNotes') || '[]'); } catch { return []; }
+  });
+  const [deletedNotes, setDeletedNotes] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('tcDeletedNotes') || '[]'); } catch { return []; }
+  });
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('tcDark') === 'true');
+
+  // ── UI state ──
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
   const [unlockDate, setUnlockDate] = useState('');
   const [noteColour, setNoteColour] = useState(COLOURS[0]);
   const [selectedId, setSelectedId] = useState(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [confirmPermDeleteId, setConfirmPermDeleteId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterStatus, setFilterStatus] = useState('all');
 
+  // ── Persistence effects ──
+  useEffect(() => { localStorage.setItem('tcNotes', JSON.stringify(notes)); }, [notes]);
+  useEffect(() => { localStorage.setItem('tcDeletedNotes', JSON.stringify(deletedNotes)); }, [deletedNotes]);
+  useEffect(() => {
+    localStorage.setItem('tcDark', darkMode);
+    document.body.style.background = darkMode ? '#0f172a' : '#e8eaed';
+  }, [darkMode]);
+
+  // ── Derived values ──
   const selectedNote = notes.find(n => n.id === selectedId) ?? null;
   const lockedCount = notes.filter(n => !isUnlocked(n)).length;
+  const confirmNote = confirmDeleteId ? notes.find(n => n.id === confirmDeleteId) : null;
+  const confirmPermNote = confirmPermDeleteId ? deletedNotes.find(n => n.id === confirmPermDeleteId) : null;
 
+  const filteredNotes = notes.filter(n => {
+    const q = searchQuery.toLowerCase();
+    const matchesSearch = !q || n.title.toLowerCase().includes(q) || n.note.toLowerCase().includes(q);
+    const matchesFilter =
+      filterStatus === 'all' ||
+      (filterStatus === 'sealed' && !isUnlocked(n)) ||
+      (filterStatus === 'open' && isUnlocked(n));
+    return matchesSearch && matchesFilter;
+  });
+
+  // ── Handlers ──
   const handleAddNote = useCallback(() => {
     if (!title.trim() || !note.trim() || !unlockDate) return;
     setNotes(prev => [...prev, { id: Date.now(), title, note, unlockDate, colour: noteColour, created: today }]);
-    setTitle('');
-    setNote('');
-    setUnlockDate('');
-    setNoteColour(COLOURS[0]);
+    setTitle(''); setNote(''); setUnlockDate(''); setNoteColour(COLOURS[0]);
   }, [title, note, unlockDate, noteColour]);
 
   const handleClear = useCallback(() => {
-    setTitle('');
-    setNote('');
-    setUnlockDate('');
-    setNoteColour(COLOURS[0]);
+    setTitle(''); setNote(''); setUnlockDate(''); setNoteColour(COLOURS[0]);
   }, []);
 
   const handleDeleteNote = useCallback((id) => {
@@ -272,6 +353,7 @@ function App() {
     if (noteToDelete) setDeletedNotes(prev => [...prev, { ...noteToDelete, originalIndex: idx }]);
     setNotes(prev => prev.filter(n => n.id !== id));
     setSelectedId(prev => prev === id ? null : prev);
+    setConfirmDeleteId(null);
   }, [notes]);
 
   const handleRestoreNote = useCallback((id) => {
@@ -294,12 +376,49 @@ function App() {
     setNotes(prev => prev.map(n => n.id === id ? { ...n, title: newTitle, note: newContent } : n));
   }, []);
 
+  const handlePermDeleteNote = useCallback((id) => {
+    setDeletedNotes(prev => prev.filter(n => n.id !== id));
+    setConfirmPermDeleteId(null);
+  }, []);
+
   return (
-    <div className='appLayout'>
+    <div className={`appLayout${darkMode ? ' dark' : ''}`}>
+
+      {/* Confirm move-to-trash modal */}
+      {confirmNote && (
+        <ConfirmModal
+          heading={<>Delete <strong>"{confirmNote.title}"</strong>?</>}
+          subtitle="The note will move to Deleted notes."
+          confirmLabel="Delete"
+          onConfirm={() => handleDeleteNote(confirmDeleteId)}
+          onCancel={() => setConfirmDeleteId(null)}
+        />
+      )}
+
+      {/* Confirm permanent delete modal */}
+      {confirmPermNote && (
+        <ConfirmModal
+          heading={<>Permanently delete <strong>"{confirmPermNote.title}"</strong>?</>}
+          subtitle="This cannot be undone."
+          confirmLabel="Delete forever"
+          onConfirm={() => handlePermDeleteNote(confirmPermDeleteId)}
+          onCancel={() => setConfirmPermDeleteId(null)}
+        />
+      )}
+
       {/* Left column — compose */}
       <div className='leftPanel'>
         <div className='appHeader'>
-          <h1>⏱ Time Capsule</h1>
+          <div className='appHeaderTitle'>
+            <h1>⏱ Time Capsule</h1>
+            <button
+              className='darkToggle'
+              onClick={() => setDarkMode(p => !p)}
+              aria-label='Toggle dark mode'
+            >
+              {darkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
+            </button>
+          </div>
           <p>Seal a note — open it only when the time is right</p>
         </div>
         <ComposeCard
@@ -322,21 +441,47 @@ function App() {
           <h2>Your capsules</h2>
           {notes.length > 0 && (
             <span className={`badge ${lockedCount > 0 ? 'badgeLocked' : 'badgeOpen'}`}>
-              {lockedCount > 0 ? `${lockedCount} sealed` : 'all open'}
+              {lockedCount > 0 ? `${lockedCount} Sealed` : 'All Open'}
             </span>
           )}
         </div>
 
-        {notes.length === 0 ? (
-          <div className='emptyNotes'>⏸ No capsules yet — seal your first note above</div>
+        {/* Search + filter */}
+        {notes.length > 0 && (
+          <div className='searchFilterBar'>
+            <input
+              className='searchInput'
+              type='text'
+              placeholder='Search notes…'
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <div className='filterTabs'>
+              {['all', 'sealed', 'open'].map(f => (
+                <button
+                  key={f}
+                  className={`filterTab${filterStatus === f ? ' filterTabActive' : ''}`}
+                  onClick={() => setFilterStatus(f)}
+                >
+                  {f.charAt(0).toUpperCase() + f.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {filteredNotes.length === 0 ? (
+          <div className='emptyNotes'>
+            {notes.length === 0 ? '⏸ No capsules yet — seal your first note above' : '🔍 No notes match your search'}
+          </div>
         ) : (
-          notes.map(n => (
+          filteredNotes.map(n => (
             <NoteCard
               key={n.id}
               note={n}
               isSelected={n.id === selectedId}
               onSelect={() => setSelectedId(prev => prev === n.id ? null : n.id)}
-              onDelete={() => handleDeleteNote(n.id)}
+              onDeleteRequest={() => setConfirmDeleteId(n.id)}
               onColourChange={(c) => handleColourChange(n.id, c)}
             />
           ))
@@ -348,7 +493,11 @@ function App() {
           onClose={() => setSelectedId(null)}
         />
 
-        <DeletedNotesSection deletedNotes={deletedNotes} onRestore={handleRestoreNote} />
+        <DeletedNotesSection
+          deletedNotes={deletedNotes}
+          onRestore={handleRestoreNote}
+          onPermDeleteRequest={(id) => setConfirmPermDeleteId(id)}
+        />
       </div>
     </div>
   );
