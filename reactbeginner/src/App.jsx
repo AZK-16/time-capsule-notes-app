@@ -91,11 +91,11 @@ function NoteCard({ note, isSelected, onSelect, onDelete, onColourChange }) {
   return (
     <div
       className={`noteCard${isSelected ? ' noteCardSelected' : ''}`}
+      style={{ backgroundColor: note.colour }}
       onClick={onSelect}
       role='button'
       tabIndex={0}
     >
-      <div className='colorStripe' style={{ backgroundColor: note.colour }} />
 
       <div className='noteCardActions'>
         <button
@@ -142,7 +142,7 @@ function NoteCard({ note, isSelected, onSelect, onDelete, onColourChange }) {
   );
 }
 
-function PreviewPanel({ note, onEdit }) {
+function PreviewPanel({ note, onEdit, onClose }) {
   const [editMode, setEditMode] = useState(false);
   const [editTitle, setEditTitle] = useState('');
   const [editContent, setEditContent] = useState('');
@@ -171,7 +171,11 @@ function PreviewPanel({ note, onEdit }) {
   if (!unlocked) {
     const days = daysUntil(note.unlockDate);
     return (
-      <div className='previewPanel'>
+      <div className='previewPanel' style={{ backgroundColor: note.colour }}>
+        <div className='previewPanelHeader'>
+          <span />
+          <button className='closePanelBtn' onClick={onClose} aria-label='Close'>✕</button>
+        </div>
         <div className='lockedOverlay'>
           <div className='lockIconLg'>🔒</div>
           <div className='lockedLabel'>This capsule is still sealed</div>
@@ -183,8 +187,8 @@ function PreviewPanel({ note, onEdit }) {
   }
 
   return (
-    <div className='previewPanel'>
-      <div style={{ borderLeft: `3px solid ${note.colour}`, paddingLeft: '14px' }}>
+    <div className='previewPanel' style={{ backgroundColor: note.colour }}>
+      <div>
         <div className='previewPanelHeader'>
           {editMode ? (
             <button className='btnPrimary btnSmall' onClick={handleSave}>Save</button>
@@ -193,6 +197,7 @@ function PreviewPanel({ note, onEdit }) {
               <img src={EditNote} alt='Edit' style={{ width: '1em' }} />
             </button>
           )}
+          <button className='closePanelBtn' onClick={onClose} aria-label='Close'>✕</button>
         </div>
         {editMode ? (
           <>
@@ -290,52 +295,61 @@ function App() {
   }, []);
 
   return (
-    <div className='app'>
-      <div className='appHeader'>
-        <h1>⏱ Time Capsule</h1>
-        <p>Seal a note — open it only when the time is right</p>
+    <div className='appLayout'>
+      {/* Left column — compose */}
+      <div className='leftPanel'>
+        <div className='appHeader'>
+          <h1>⏱ Time Capsule</h1>
+          <p>Seal a note — open it only when the time is right</p>
+        </div>
+        <ComposeCard
+          title={title}
+          note={note}
+          unlockDate={unlockDate}
+          noteColour={noteColour}
+          setTitle={setTitle}
+          setNote={setNote}
+          setUnlockDate={setUnlockDate}
+          setNoteColour={setNoteColour}
+          onAdd={handleAddNote}
+          onClear={handleClear}
+        />
       </div>
 
-      <ComposeCard
-        title={title}
-        note={note}
-        unlockDate={unlockDate}
-        noteColour={noteColour}
-        setTitle={setTitle}
-        setNote={setNote}
-        setUnlockDate={setUnlockDate}
-        setNoteColour={setNoteColour}
-        onAdd={handleAddNote}
-        onClear={handleClear}
-      />
+      {/* Right column — capsules */}
+      <div className='rightPanel'>
+        <div className='sectionHead'>
+          <h2>Your capsules</h2>
+          {notes.length > 0 && (
+            <span className={`badge ${lockedCount > 0 ? 'badgeLocked' : 'badgeOpen'}`}>
+              {lockedCount > 0 ? `${lockedCount} sealed` : 'all open'}
+            </span>
+          )}
+        </div>
 
-      <div className='sectionHead'>
-        <h2>Your capsules</h2>
-        {notes.length > 0 && (
-          <span className={`badge ${lockedCount > 0 ? 'badgeLocked' : 'badgeOpen'}`}>
-            {lockedCount > 0 ? `${lockedCount} sealed` : 'all open'}
-          </span>
+        {notes.length === 0 ? (
+          <div className='emptyNotes'>⏸ No capsules yet — seal your first note above</div>
+        ) : (
+          notes.map(n => (
+            <NoteCard
+              key={n.id}
+              note={n}
+              isSelected={n.id === selectedId}
+              onSelect={() => setSelectedId(prev => prev === n.id ? null : n.id)}
+              onDelete={() => handleDeleteNote(n.id)}
+              onColourChange={(c) => handleColourChange(n.id, c)}
+            />
+          ))
         )}
+
+        <PreviewPanel
+          note={selectedNote}
+          onEdit={handleEditNote}
+          onClose={() => setSelectedId(null)}
+        />
+
+        <DeletedNotesSection deletedNotes={deletedNotes} onRestore={handleRestoreNote} />
       </div>
-
-      {notes.length === 0 ? (
-        <div className='emptyNotes'>⏸ No capsules yet — seal your first note above</div>
-      ) : (
-        notes.map(n => (
-          <NoteCard
-            key={n.id}
-            note={n}
-            isSelected={n.id === selectedId}
-            onSelect={() => setSelectedId(n.id)}
-            onDelete={() => handleDeleteNote(n.id)}
-            onColourChange={(c) => handleColourChange(n.id, c)}
-          />
-        ))
-      )}
-
-      <PreviewPanel note={selectedNote} onEdit={handleEditNote} />
-
-      <DeletedNotesSection deletedNotes={deletedNotes} onRestore={handleRestoreNote} />
     </div>
   );
 }
