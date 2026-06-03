@@ -245,9 +245,10 @@ body {
   font-family: var(--font);
   white-space: nowrap;
 }
-.noteCardIconBtn:hover { background: rgba(255,255,255,0.97); }
-.noteCardDeleteBtn:hover { background: #fee2e2 !important; color: #dc2626; }
-.dark .noteCardDeleteBtn:hover { background: rgba(220,38,38,0.25) !important; color: #fca5a5; }
+.noteCardIconBtn:hover { background: rgba(29,158,117,0.14); color: #0a5c44; }
+.noteCardDeleteBtn:hover { background: #fee2e2 !important; color: #dc2626 !important; }
+.dark .noteCardIconBtn:hover { background: rgba(29,158,117,0.5); color: #ffffff; }
+.dark .noteCardDeleteBtn:hover { background: rgba(220,38,38,0.55) !important; color: #ffffff !important; }
 .noteCardIcon { width: 1em; display: block; flex-shrink: 0; }
 
 .noteCardPickerPopover {
