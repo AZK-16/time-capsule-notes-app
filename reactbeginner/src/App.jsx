@@ -449,6 +449,8 @@ function App() {
           <a href="https://www.flaticon.com/free-icons/trash" title="trash icons" target="_blank" rel="noopener noreferrer">Trash icons created by Freepik – Flaticon</a>
           <a href="https://www.flaticon.com/free-icons/launch" title="launch icons" target="_blank" rel="noopener noreferrer">Launch icons created by Amazona Adorada – Flaticon</a>
         </div>
+        <br />
+        App created by Aafreen Zainab Kashif
       </div>
 
       {/* Right column — capsules */}
