@@ -425,7 +425,7 @@ function App() {
               onClick={() => setDarkMode(p => !p)}
               aria-label='Toggle dark mode'
             >
-              {darkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
+              {darkMode ? '🌙 Dark Mode' : '☀️ Light Mode'}
             </button>
           </div>
           <p>Seal a note — open it only when the time is right</p>

@@ -1,0 +1,6 @@
+{
+  "installCommand": "cd reactbeginner && npm install",
+  "buildCommand": "cd reactbeginner && npm run build",
+  "outputDirectory": "reactbeginner/dist",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
